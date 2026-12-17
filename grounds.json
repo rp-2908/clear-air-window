@@ -1,0 +1,11 @@
+{
+  "grounds": [
+    {"id": "motera", "name": "Narendra Modi Stadium (Motera)", "lat": 23.091787, "lon": 72.597347},
+    {"id": "iima", "name": "IIM Ahmedabad Cricket Ground", "lat": 23.031691, "lon": 72.537414},
+    {"id": "gujarat_university", "name": "Gujarat University Cricket Ground", "lat": 23.039742, "lon": 72.546313},
+    {"id": "sunrise_shela", "name": "Sunrise Cricket Ground (Shela)", "lat": 23.011144, "lon": 72.457079},
+    {"id": "swagat_medra", "name": "Swagat Cricket Ground (Medra)", "lat": 23.125271, "lon": 72.703421},
+    {"id": "nirma_university", "name": "Nirma University Cricket Ground", "lat": 23.127590, "lon": 72.546881},
+    {"id": "sardar_patel_navrangpura", "name": "Sardar Patel Stadium (Navrangpura)", "lat": 23.042239, "lon": 72.564192}
+  ]
+}
