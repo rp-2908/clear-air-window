@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clear Air Window</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #eef1f2; --card: #ffffff; --ink: #1b2a33; --muted: #5a6b75;
+  --line: #d3dade; --accent: #1b2a33;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #141c21; --card: #1c262d; --ink: #e8eef1; --muted: #9bacb5; --line: #31404a; --accent: #e8eef1; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink);
+  font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.5; }
+main { max-width: 760px; margin: 0 auto; padding: 40px 20px 56px; }
+h1 { font-family: "Newsreader", Georgia, serif; font-weight: 700; font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1.05; margin: 0 0 8px; letter-spacing: -0.01em; }
+.lede { color: var(--muted); margin: 0 0 24px; max-width: 52ch; }
+.bar-row { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  margin-bottom: 16px; color: var(--muted); font-size: 0.9rem; }
+button { font: inherit; font-weight: 600; color: var(--paper); background: var(--accent); border: 0;
+  padding: 8px 16px; border-radius: 4px; cursor: pointer; }
+button:focus-visible { outline: 3px solid #4a90d9; outline-offset: 2px; }
+button[disabled] { opacity: 0.6; cursor: progress; }
+ol { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+li { display: grid; grid-template-columns: 2rem 1fr auto; gap: 4px 14px; padding: 20px 0;
+  border-bottom: 1px solid var(--line); }
+.rank { font-family: "Newsreader", Georgia, serif; font-size: 1.5rem; color: var(--muted); }
+.name { font-weight: 600; font-size: 1.1rem; }
+.value { text-align: right; font-family: "Newsreader", Georgia, serif; font-size: 2.2rem; line-height: 1; font-weight: 700; }
+.value small { display: block; font-family: "Instrument Sans", system-ui, sans-serif; font-size: 0.8rem;
+  font-weight: 500; color: var(--muted); }
+.meta { grid-column: 2 / 4; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 0.95rem; }
+.scale { position: relative; grid-column: 2 / 4; height: 8px; border-radius: 4px; margin: 8px 0 4px;
+  background: linear-gradient(to right, #7fb88a 0 20%, #b9cf7a 20% 40%, #e6c85c 40% 60%, #e69b4f 60% 80%, #d4604f 80% 100%); }
+.scale i { position: absolute; top: -5px; width: 3px; height: 18px; background: var(--ink);
+  border: 1px solid var(--paper); border-radius: 2px; transform: translateX(-50%); }
+.dots { display: inline-flex; gap: 4px; vertical-align: middle; margin-right: 6px; }
+.dots b { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); }
+.dots b.on { background: var(--ink); }
+.why { grid-column: 2 / 4; color: var(--muted); font-size: 0.92rem; margin: 2px 0 0; max-width: 62ch; }
+.state { padding: 24px 0; color: var(--muted); }
+.state.error { color: var(--ink); border-left: 4px solid #d4604f; padding-left: 14px; }
+footer { margin-top: 28px; color: var(--muted); font-size: 0.85rem; max-width: 62ch; }
+@media (max-width: 480px) { li { grid-template-columns: 1.6rem 1fr auto; gap: 4px 10px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Clear Air Window</h1>
+  <p class="lede">Which Ahmedabad ground has the cleanest air for practice right now? Estimates come from live PM2.5 stations nearby.</p>
+  <div class="bar-row">
+    <span id="status" role="status">Loading readings…</span>
+    <button id="refresh" type="button">Refresh</button>
+  </div>
+  <div id="out"></div>
+  <footer>
+    Each estimate blends nearby stations, counting closer and fresher readings more. Confidence shows how close the nearest recent station is.
+    Labels follow India’s CPCB categories for PM2.5, applied to live readings, so treat them as a guide.
+  </footer>
+</main>
+<script>
+const API_URL = "https://panirdbyuzykfvk5gekklrsq640bjhyy.lambda-url.ap-south-1.on.aws/";
+const SCALE_MAX = 150; // PM2.5 value at the right edge of the bar
+const CONF = { High: 3, Medium: 2, Low: 1 };
+
+const out = document.getElementById("out");
+const statusEl = document.getElementById("status");
+const btn = document.getElementById("refresh");
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+function age(h) {
+  if (h == null) return "";
+  return h < 1 ? "under an hour old" : h.toFixed(1) + " h old";
+}
+
+function render(data) {
+  out.replaceChildren();
+  const list = el("ol");
+  data.grounds.forEach((g, i) => {
+    const li = el("li");
+    li.append(el("span", "rank", String(i + 1)), el("span", "name", g.ground));
+    if (g.status === "no_data") {
+      li.append(el("span", "value", "–"), el("p", "why", "No recent station readings are available for this ground."));
+      list.append(li);
+      return;
+    }
+    const val = el("span", "value", String(g.est_pm25));
+    val.append(el("small", "", "PM2.5 · " + g.aqi_label));
+    li.append(val);
+
+    const scale = el("div", "scale");
+    const mark = el("i");
+    mark.style.left = Math.min(g.est_pm25 / SCALE_MAX, 1) * 100 + "%";
+    scale.append(mark);
+    li.append(scale);
+
+    const meta = el("div", "meta");
+    const conf = el("span");
+    const dots = el("span", "dots");
+    dots.setAttribute("aria-hidden", "true");
+    for (let k = 1; k <= 3; k++) dots.append(el("b", k <= (CONF[g.confidence] || 1) ? "on" : ""));
+    conf.append(dots, g.confidence + " confidence");
+    meta.append(conf);
+    if (g.nearest_fresh_km != null) {
+      meta.append(el("span", "", "Nearest recent station " + g.nearest_fresh_km + " km away, " + age(g.nearest_fresh_age_h)));
+    }
+    li.append(meta, el("p", "why", g.why));
+    list.append(li);
+  });
+  out.append(list);
+  const t = new Date(data.updated).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  statusEl.textContent = "Checked at " + t + " using " + data.stations_used + " active stations";
+}
+
+async function load() {
+  btn.disabled = true;
+  statusEl.textContent = "Loading readings…";
+  try {
+    const res = await fetch(API_URL);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    render(await res.json());
+  } catch (err) {
+    out.replaceChildren(el("p", "state error",
+      "Couldn’t load air-quality readings (" + err.message + "). Check your connection, then press Refresh."));
+    statusEl.textContent = "Not updated";
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+btn.addEventListener("click", load);
+load();
+</script>
+</body>
+</html>
