@@ -18,7 +18,7 @@ BASE = "https://api.openaq.org/v3"
 
 MAX_AGE_HOURS = 48.0      # Drop dead stations older than 48h
 STALE_HOURS = 4.0         # Flag readings older than 4h as stale
-DIST_DECAY_KM = 5.0       # Distance weight halves roughly every 3.5 km
+DIST_DECAY_KM = 2.5       # Distance weight halves roughly every 3.5 km
 AGE_DECAY_H = 3.0         # Time weight decays over ~3 hours
 
 def get(path):
@@ -103,9 +103,9 @@ def score_grounds(grounds, stations):
 
         if nearest_fresh is None:
             confidence = "Low"
-        elif total_weight >= 0.8 and nearest_fresh["dist_km"] <= 4.0:
+        elif nearest_fresh["dist_km"] <= 2.0 and nearest_fresh["age_h"] <= STALE_HOURS:
             confidence = "High"
-        elif total_weight >= 0.3 and nearest_fresh["dist_km"] <= 8.0:
+        elif nearest_fresh["dist_km"] <= 5.0:
             confidence = "Medium"
         else:
             confidence = "Low"
