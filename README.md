@@ -1,6 +1,6 @@
 # Clear Air Window
 
-**Live site:** YOUR-AMPLIFY-URL
+**Live site:** https://clear-air-window-yhij42.amplify.app/
 **Demo video:** YOUR-YOUTUBE-LINK
 
 A winter smog guide for campus cricket captains in Ahmedabad. It compares nearby air-quality stations, shows how fresh each reading is, and ranks grounds by estimated PM2.5, with an honest confidence level for every estimate.
@@ -45,7 +45,7 @@ flowchart LR
 
 | AWS service | What it does here | Why it was chosen |
 |---|---|---|
-| EventBridge Scheduler | Triggers the refresh every 60 minutes | Updates data without anyone running code by hand |
+| EventBridge | Triggers the refresh every 60 minutes | Updates data without anyone running code by hand |
 | Lambda (`refresh`) | Fetches the latest PM2.5 reading for each station from OpenAQ and stores it | Runs only when triggered, so there is no server to manage |
 | DynamoDB | Stores the latest reading per station | A Lambda forgets everything when it finishes, so readings need a store |
 | Lambda (`api`) | Reads the table, scores each ground, returns JSON | Fast to run, and keeps scoring off the slow external API |
@@ -117,4 +117,4 @@ Grounds live in `grounds.json`. See `.env.example` for the expected variable.
 
 ## AI tools used
 
-I used Claude (Anthropic) as an assistant for planning, reviewing code, and debugging. I created the AWS account setup, deployed each service, and tested the system myself. EDIT THIS SECTION so it describes exactly what you did.
+I used Claude (Anthropic) and Gemini (Google) as an assistant for planning, reviewing code, and debugging. I created the AWS account setup, deployed each service, and tested the system myself.
