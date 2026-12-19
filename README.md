@@ -27,6 +27,7 @@ A single city-wide number hides all of this. Clear Air Window estimates each gro
 ## Screenshots
 
 ![The live site](docs/screenshot-site.png)
+![A ground with a dead station ignored](docs/screenshot-why.png)
 ![Readings stored in DynamoDB](docs/screenshot-dynamodb.png)
 ![Hourly EventBridge schedule](docs/screenshot-eventbridge.png)
 
