@@ -100,8 +100,9 @@ def score_grounds(grounds, live, dead):
             if d <= 3.0 and (dead_near is None or d < dead_near[0]):
                 dead_near = (d, s)
         if dead_near:
-            why += (f" Ignored {dead_near[1]['name']} ({round(dead_near[0], 1)} km away): "
-                    f"no report for {int(dead_near[1]['age_h'] / 24)} days.")
+            why += (f" Ignored the monitoring station {dead_near[1]['name']} "
+                    f"({round(dead_near[0], 1)} km away): it has not reported for "
+                    f"{int(dead_near[1]['age_h'] / 24)} days.")
 
         results.append({
             "id": g["id"], "ground": g["name"], "est_pm25": est,
