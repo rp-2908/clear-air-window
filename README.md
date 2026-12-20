@@ -1,7 +1,7 @@
 # Clear Air Window
 
 **Live site:** https://clear-air-window-yhij42.amplify.app/
-**Demo video:** YOUR-YOUTUBE-LINK
+**Demo video:** https://youtu.be/Fp3pO4rN6m0
 
 A winter smog guide for campus cricket captains in Ahmedabad. It compares nearby air-quality stations, shows how fresh each reading is, and ranks grounds by estimated PM2.5, with an honest confidence level for every estimate.
 
